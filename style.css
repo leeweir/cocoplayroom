@@ -15,10 +15,10 @@
   --line: #e8dfd0;
   --brand: #b8412d;
   --mark: #b8412d;
-  --cta: #f5c84c;
-  --cta-hover: #f0bb2b;
+  --cta: #f8ca45;
+  --cta-hover: #f2bd29;
   --cta-ink: #3d342b;
-  --cta-edge: #c99a1c;
+  --cta-edge: #c79416;
   --font-body: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-round: "Resource Han Rounded", var(--font-body);
   font-family: var(--font-body);
@@ -27,14 +27,14 @@
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
-/* 分类配色取自首页插画的剪纸色：--tone 纸面，--tone-deep 图标暗部，--tone-soft 卡片底色，--tone-ink 文字。 */
+/* 分类配色取自首页插画的剪纸色：--tone 纸面，--tone-deep 图标暗部，--tone-soft 卡片底色，--tone-edge 纸边投影，--tone-ink 文字。 */
 [data-category] { --tone-ink: var(--tone-deep); }
-[data-category="all"] { --tone: #f49846; --tone-deep: #9e4b00; --tone-soft: #fbdec0; }
-[data-category="life"] { --tone: #eb754e; --tone-deep: #ae340b; --tone-soft: #f9d4c2; }
-[data-category="care"] { --tone: #f2a0a6; --tone-deep: #a33456; --tone-soft: #fbe0db; }
-[data-category="puzzle"] { --tone: #f5c84c; --tone-deep: #876300; --tone-soft: #fbebc1; }
-[data-category="explore"] { --tone: #9fb36a; --tone-deep: #5a6932; --tone-soft: #e3e5ca; }
-[data-category="garage"] { --tone: #86b4d6; --tone-deep: #2b6896; --tone-soft: #dce6e8; }
+[data-category="all"] { --tone: #f49846; --tone-deep: #964600; --tone-soft: #fce2c4; --tone-edge: #e9c297; }
+[data-category="life"] { --tone: #eb754e; --tone-deep: #a6320b; --tone-soft: #fcd8c5; --tone-edge: #ecb79b; }
+[data-category="care"] { --tone: #ec92aa; --tone-deep: #9c2d52; --tone-soft: #fae0e8; --tone-edge: #e8becc; }
+[data-category="puzzle"] { --tone: #eab83e; --tone-deep: #7f5a00; --tone-soft: #fbedc2; --tone-edge: #e7cf88; }
+[data-category="explore"] { --tone: #93b35c; --tone-deep: #4c6424; --tone-soft: #e6eed3; --tone-edge: #c7d6a6; }
+[data-category="garage"] { --tone: #7cb0d8; --tone-deep: #255f8b; --tone-soft: #d9ebf6; --tone-edge: #b4d1e5; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 16px; }
 body { margin: 0; min-width: 280px; }
@@ -57,7 +57,7 @@ h1, h2, h3, [data-rounded], .category-nav a, .recent strong { font-family: var(-
 .header-note { color: var(--muted); font-size: 13px; }
 /* 插画是首页主角：桌面放在右侧，草地落在游戏区的分隔线上；手机放在最上方。 */
 .welcome { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 38vw, 460px); align-items: end; gap: 32px; }
-.welcome-art { grid-column: 2; grid-row: 1; width: 100%; height: auto; margin-bottom: -2px; }
+.welcome-art { position: relative; z-index: 1; grid-column: 2; grid-row: 1; width: 100%; height: auto; margin-bottom: -10px; }
 .welcome-copy { grid-column: 1; grid-row: 1; align-self: center; padding-block: 24px; }
 h1 { margin: 0; font-size: clamp(32px, 4.2vw, 50px); line-height: 1.25; letter-spacing: .02em; }
 .welcome-description { margin: 12px 0 24px; color: var(--muted); font-size: 15px; line-height: 1.8; }
@@ -77,31 +77,32 @@ h2 { margin: 0; font-size: 24px; line-height: 1.5; letter-spacing: .02em; }
 .category-description { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 /* Layers: sticky category navigation 2; skip link 4; dialog uses the top layer. */
 .category-nav { position: sticky; z-index: 2; top: 0; padding: 10px 0 14px; margin-bottom: 8px; background: var(--paper); }
-/* position: relative 让分类数量里的隐藏文字随列表滚动裁切，不撑宽整页。 */
-.category-nav ul { position: relative; list-style: none; margin: 0; padding: 4px; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+/* position: relative 让分类数量里的隐藏文字随列表滚动裁切，不撑宽整页；8px 上下内边距避免圆角焦点框被裁。 */
+.category-nav ul { position: relative; list-style: none; margin: -4px -2px; padding: 8px 6px; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .category-nav li { flex: none; }
-.category-nav a { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 12px 6px 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font-size: 15px; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s; }
+.category-nav a { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 12px 6px 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font-size: 15px; text-decoration: none; white-space: nowrap; outline-offset: 2px; transition: background .15s, border-color .15s; }
 .category-nav .icon { width: 30px; height: 30px; }
 .category-nav a:hover { background: var(--tone-soft); }
 .category-nav a[aria-current="location"] { border-color: var(--tone); background: var(--tone-soft); color: var(--tone-ink); }
 .nav-count { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--surface-muted); color: var(--muted); font-family: var(--font-body); font-size: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
 .category-nav a[aria-current="location"] .nav-count { background: var(--surface); color: var(--tone-ink); }
 .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 22px; align-items: stretch; }
-.game-card { min-width: 0; border-radius: 22px; background: var(--tone-soft); transition: transform .18s; }
+.game-card { min-width: 0; border-radius: 22px; background: var(--tone-soft); box-shadow: 0 3px 0 var(--tone-edge), 0 1px 2px rgb(61 52 43 / .04); transition: transform .18s, box-shadow .18s; }
 .game-card a { display: flex; flex-direction: column; height: 100%; padding: 8px 8px 16px; border-radius: inherit; text-decoration: none; }
 @media (hover: hover) {
-  .game-card:hover { transform: translateY(-4px); }
+  .game-card:hover { transform: translateY(-4px); box-shadow: 0 7px 0 var(--tone-edge), 0 10px 20px rgb(61 52 43 / .08); }
 }
-.game-card:active { transform: translateY(0); }
+.game-card:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--tone-edge); }
 .game-card:focus-within { outline: 3px solid var(--ink); outline-offset: 4px; }
 .game-card a:focus-visible { outline: none; }
-.cover { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: var(--tone); }
+.cover { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: var(--tone); }
+.cover::after, .pick-cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(61 52 43 / .09); pointer-events: none; }
 .cover img { width: 100%; height: 100%; object-fit: cover; }
 .cover.image-missing { display: grid; place-items: center; padding: 16px; color: var(--ink); text-align: center; font-family: var(--font-round); font-size: 20px; font-weight: 700; }
 .card-category { display: flex; align-items: center; gap: 6px; margin: 12px 6px 0; color: var(--tone-ink); font-size: 12px; font-weight: 600; }
 .card-category .icon { width: 20px; height: 20px; }
 .game-grid.is-filtered .card-category { display: none; }
-.game-card h3 { margin: 6px 6px 0; font-size: 19px; line-height: 1.4; overflow-wrap: anywhere; }
+.game-card h3 { margin: 6px 6px 0; font-size: 19px; line-height: 1.4; overflow-wrap: anywhere; text-wrap: balance; }
 .game-grid.is-filtered .game-card h3 { margin-top: 12px; }
 .card-description { display: -webkit-box; margin: 6px 6px 0; overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.7; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .empty-message, .loading-message { padding-block: 40px; color: var(--muted); }
@@ -115,7 +116,7 @@ h2 { margin: 0; font-size: 24px; line-height: 1.5; letter-spacing: .02em; }
 .pick-dialog::backdrop { background: #2c251d88; }
 .close-dialog { position: absolute; z-index: 1; top: 20px; right: 20px; width: 44px; height: 44px; padding: 0 0 2px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 26px; line-height: 1; box-shadow: 0 2px 0 rgb(61 52 43 / .18); }
 .close-dialog:hover { background: var(--surface-muted); }
-.pick-cover { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: var(--tone); }
+.pick-cover { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px; background: var(--tone); }
 .pick-cover img { width: 100%; height: 100%; object-fit: cover; transition: opacity .15s; }
 .pick-cover img.is-loading { opacity: 0; }
 .pick-dialog h2 { margin: 16px 8px 0; font-size: 24px; }
@@ -220,11 +221,19 @@ body:has(dialog[open]) { overflow: hidden; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --paper: #24211e; --surface: #2d2925; --surface-muted: #3a342d; --ink: #f5ecdf; --muted: #c5b7a3; --line: #4a4139; --mark: #f08b6a; --cta-hover: #f8d26a; }
-  [data-category="all"] { --tone-soft: #523b27; --tone-ink: #f49846; }
-  [data-category="life"] { --tone-soft: #503329; --tone-ink: #f08b6a; }
-  [data-category="care"] { --tone-soft: #513d3c; --tone-ink: #f2a0a6; }
-  [data-category="puzzle"] { --tone-soft: #524628; --tone-ink: #f5c84c; }
-  [data-category="explore"] { --tone-soft: #3f412f; --tone-ink: #a1b56d; }
-  [data-category="garage"] { --tone-soft: #3a4146; --tone-ink: #86b4d6; }
+  :root { color-scheme: dark; --paper: #24211e; --surface: #2d2925; --surface-muted: #3a342d; --ink: #f5ecdf; --muted: #c5b7a3; --line: #4a4139; --mark: #f08b6a; --cta-hover: #fbd76b; }
+  [data-category="all"] { --tone-soft: #362c24; --tone-ink: #f7ad63; --tone-edge: rgb(244 152 70 / .34); }
+  [data-category="life"] { --tone-soft: #362925; --tone-ink: #f39576; --tone-edge: rgb(235 117 78 / .34); }
+  [data-category="care"] { --tone-soft: #35292d; --tone-ink: #f4a4ba; --tone-edge: rgb(236 146 170 / .34); }
+  [data-category="puzzle"] { --tone-soft: #353024; --tone-ink: #f5cf64; --tone-edge: rgb(234 184 62 / .34); }
+  [data-category="explore"] { --tone-soft: #2c3127; --tone-ink: #b2cc7e; --tone-edge: rgb(147 179 92 / .34); }
+  [data-category="garage"] { --tone-soft: #283036; --tone-ink: #94c2e3; --tone-edge: rgb(124 176 216 / .34); }
+  .welcome-art { filter: brightness(.93) contrast(.98) drop-shadow(0 6px 24px rgb(254 240 212 / .07)); }
+  .game-card { box-shadow: inset 0 0 0 1.5px var(--tone-edge), 0 3px 0 rgb(0 0 0 / .35); }
+  @media (hover: hover) {
+    .game-card:hover { box-shadow: inset 0 0 0 1.5px var(--tone-edge), 0 7px 0 rgb(0 0 0 / .38), 0 12px 24px rgb(0 0 0 / .24); }
+  }
+  .game-card:active { box-shadow: inset 0 0 0 1.5px var(--tone-edge), 0 2px 0 rgb(0 0 0 / .35); }
+  .pick-dialog { box-shadow: inset 0 0 0 1.5px var(--tone-edge), 0 24px 80px rgb(0 0 0 / .5); }
+  .cover::after, .pick-cover::after { box-shadow: inset 0 0 0 1px rgb(255 248 236 / .1); }
 }
