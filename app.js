@@ -1,16 +1,20 @@
 import { allGamesLabel, categories, games } from './games.js';
 import { flushGameClicks, trackGameClick } from './analytics.js';
 
+const gamesSection = document.querySelector('#games');
 const groupsContainer = document.querySelector('#game-groups');
 const status = document.querySelector('#status');
 const categoryNav = document.querySelector('#category-nav');
 const gamesHeading = document.querySelector('#games-title');
+const categoryDescription = document.querySelector('#category-description');
 const allGamesHeading = gamesHeading.textContent;
 const dialog = document.querySelector('#pick-dialog');
 const lastGameKey = 'coco-game-index:last-game:v1';
 const categoryById = new Map(categories.map((category) => [category.id, category]));
 const activeCategories = categories.filter((category) => games.some((game) => game.category === category.id));
 let selectedGame;
+let pickBag = [];
+let pickToken = 0;
 
 function rememberGame(id) {
   // 只记录入口使用情况，绝不读写各个游戏的存档。
@@ -44,7 +48,7 @@ function icon(name) {
   return svg;
 }
 
-function gameCard(game) {
+function gameCard(game, index) {
   const card = document.createElement('article');
   card.className = 'game-card';
   card.dataset.category = game.category;
@@ -59,7 +63,8 @@ function gameCard(game) {
   image.alt = `${game.title}的游戏画面`;
   image.width = 800;
   image.height = 600;
-  image.loading = 'lazy';
+  image.loading = index < 4 ? 'eager' : 'lazy';
+  image.decoding = 'async';
   image.addEventListener('error', () => {
     cover.classList.add('image-missing');
     cover.textContent = game.title;
@@ -99,6 +104,14 @@ function renderGames() {
     unit.textContent = '个游戏';
     total.append(String(category.count), unit);
     link.append(icon(link.dataset.category), label, total);
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      const targetHash = `#${hash}`;
+      if (location.hash !== targetHash) history.pushState(null, '', link.href);
+      refreshCategoryLocation();
+      if (gamesSection.getBoundingClientRect().top < 0) gamesSection.scrollIntoView({ block: 'start' });
+    });
     item.append(link);
     return item;
   });
@@ -121,13 +134,24 @@ function refreshCategoryLocation() {
     card.hidden = !!selected && card.dataset.category !== selected.id;
     if (!card.hidden) visible++;
   }
+  const categoryList = categoryNav.querySelector('ul');
   for (const link of categoryNav.querySelectorAll('a')) {
-    if (link.hash === (selected ? location.hash : '#games')) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+    if (link.hash === (selected ? location.hash : '#games')) {
+      link.setAttribute('aria-current', 'location');
+      if (selected && categoryList.scrollWidth > categoryList.clientWidth) {
+        const listBox = categoryList.getBoundingClientRect();
+        const linkBox = link.getBoundingClientRect();
+        if (linkBox.left < listBox.left || linkBox.right > listBox.right) {
+          categoryList.scrollBy({ left: linkBox.left - listBox.left - 12 });
+        }
+      }
+    } else link.removeAttribute('aria-current');
   }
   // 筛选后卡片上的分类标签与标题重复，只在「全部」中显示。
   groupsContainer.classList.toggle('is-filtered', !!selected);
   gamesHeading.textContent = selected?.title ?? allGamesHeading;
+  categoryDescription.hidden = !selected;
+  categoryDescription.textContent = selected?.description ?? '';
   status.textContent = `正在显示${selected?.title ?? allGamesLabel}，共 ${visible} 个游戏。`;
 }
 
@@ -138,25 +162,51 @@ function refreshRecent() {
   document.querySelector('#recent').hidden = !game;
   if (!game) return;
   document.querySelector('#recent-title').textContent = game.title;
-  document.querySelector('#recent-image').src = game.image;
+  const image = document.querySelector('#recent-image');
+  image.hidden = false;
+  image.onerror = () => { image.hidden = true; };
+  image.src = game.image;
   const link = document.querySelector('#recent-link');
   bindGameLink(link, game, 'recent');
   link.setAttribute('aria-label', `再去玩：${game.title}`);
 }
 
+function nextRandomGame() {
+  if (!games.length) return null;
+  if (!pickBag.length) {
+    pickBag = [...games];
+    for (let i = pickBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pickBag[i], pickBag[j]] = [pickBag[j], pickBag[i]];
+    }
+    if (pickBag.length > 1 && pickBag[pickBag.length - 1].id === selectedGame?.id) {
+      [pickBag[0], pickBag[pickBag.length - 1]] = [pickBag[pickBag.length - 1], pickBag[0]];
+    }
+  }
+  return pickBag.pop();
+}
+
 function pickGame() {
-  const alternatives = games.filter((game) => game.id !== selectedGame?.id);
-  const pool = alternatives.length ? alternatives : games;
-  if (!pool.length) return;
-  selectedGame = pool[Math.floor(Math.random() * pool.length)];
+  const next = nextRandomGame();
+  if (!next) return;
+  selectedGame = next;
+  const token = ++pickToken;
   dialog.dataset.category = selectedGame.category;
   document.querySelector('#pick-title').textContent = selectedGame.title;
   document.querySelector('#pick-description').textContent = selectedGame.description;
   const image = document.querySelector('#pick-image');
-  image.hidden = false;
-  image.onerror = () => { image.hidden = true; };
-  image.src = selectedGame.image;
+  const cover = image.parentElement;
+  cover.hidden = false;
   image.alt = `${selectedGame.title}的游戏画面`;
+  image.onload = () => {
+    if (token === pickToken) image.classList.remove('is-loading');
+  };
+  image.onerror = () => {
+    if (token === pickToken) cover.hidden = true;
+  };
+  image.classList.add('is-loading');
+  image.src = selectedGame.image;
+  if (image.complete && image.naturalWidth > 0) image.classList.remove('is-loading');
   const link = document.querySelector('#pick-link');
   bindGameLink(link, selectedGame, 'random');
   link.setAttribute('aria-label', `就玩这个：${selectedGame.title}`);
@@ -165,6 +215,7 @@ function pickGame() {
 }
 
 window.addEventListener('hashchange', refreshCategoryLocation);
+window.addEventListener('popstate', refreshCategoryLocation);
 document.querySelector('#surprise').addEventListener('click', pickGame);
 document.querySelector('#pick-again').addEventListener('click', pickGame);
 document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());

@@ -9,7 +9,7 @@ const fallbackMarker = '<!-- build: fallback links -->';
 
 await rm(destination, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
-for (const file of ['index.html', 'style.css', 'app.js', 'games.js', 'analytics.js', 'assets', '.nojekyll']) {
+for (const file of ['index.html', 'style.css', 'app.js', 'games.js', 'analytics.js', 'manifest.webmanifest', 'assets', '.nojekyll']) {
   await cp(new URL(file, source), new URL(file, destination), { recursive: true });
 }
 
@@ -35,12 +35,16 @@ const fallback = categories
   .filter(([, members]) => members.length)
   .map(([category, members]) => [
     `<section><h3>${escapeHtml(category.title)}</h3><ul>`,
-    ...members.map((game) => `  <li><a href="${escapeHtml(game.url)}">${escapeHtml(game.title)}</a></li>`),
+    ...members.map((game) => `  <li><a href="${escapeHtml(game.url)}" rel="noopener">${escapeHtml(game.title)}</a></li>`),
     '</ul></section>',
   ].join('\n            '))
   .join('\n            ');
 
-for (const file of await readdir(new URL('assets/', destination))) await stamp(`assets/${file}`);
+for (const entry of await readdir(new URL('assets/', destination), { withFileTypes: true })) {
+  if (entry.isFile()) await stamp(`assets/${entry.name}`);
+}
+await rewrite('manifest.webmanifest');
+await stamp('manifest.webmanifest');
 await stamp('analytics.js');
 await rewrite('games.js');
 await stamp('games.js');

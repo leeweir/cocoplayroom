@@ -6,8 +6,15 @@
     <meta name="theme-color" content="#fef9ef" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#24211e" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="可可的游戏小屋，按玩法找到喜欢的小游戏：经营生活、装扮养成、益智解谜、探索漫游、汽车改装。选一种喜欢的玩法，开始今天的小快乐。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="可可的游戏小屋" />
+    <meta property="og:description" content="可可的游戏小屋，按玩法找到喜欢的小游戏：经营生活、装扮养成、益智解谜、探索漫游、汽车改装。" />
+    <meta property="og:url" content="https://leeweir.github.io/cocoplayroom/" />
+    <meta property="og:image" content="https://leeweir.github.io/cocoplayroom/assets/welcome.webp" />
     <title>可可的游戏小屋</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" href="assets/resource-han-rounded-bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <!-- 模块和 defer 脚本按文档顺序执行：入口先渲染游戏，统计脚本随后执行。 -->
@@ -89,7 +96,7 @@
 
     <main class="shell">
       <section class="welcome" aria-labelledby="welcome-title">
-        <img class="welcome-art" src="assets/welcome.webp" alt="小猫和小兔坐在花园里，身旁停着一列小火车" width="880" height="469" />
+        <img class="welcome-art" src="assets/welcome.webp" alt="小猫和小兔坐在花园里，身旁停着一列小火车" width="880" height="469" fetchpriority="high" decoding="async" />
         <div class="welcome-copy">
           <h1 id="welcome-title">今天，想怎么玩？</h1>
           <p class="welcome-description">当小店长、照顾小猫，或是出发去看看世界。</p>
@@ -108,6 +115,7 @@
 
       <section class="collection" id="games" aria-labelledby="games-title">
         <h2 id="games-title">所有游戏</h2>
+        <p class="category-description" id="category-description" hidden></p>
         <p class="sr-only" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
         <nav class="category-nav" id="category-nav" aria-label="游戏类型" hidden>
           <ul id="category-links"></ul>
@@ -132,12 +140,16 @@
 
     <dialog class="pick-dialog" id="pick-dialog" aria-labelledby="pick-title" aria-describedby="pick-description">
       <button class="close-dialog" id="close-dialog" type="button" aria-label="关闭推荐">×</button>
-      <img id="pick-image" alt="" width="800" height="600" />
-      <h2 id="pick-title"></h2>
-      <p id="pick-description"></p>
-      <div class="pick-actions" data-rounded>
-        <button id="pick-again" type="button">换一个</button>
-        <a id="pick-link" href="#games">就玩这个</a>
+      <div class="pick-cover">
+        <img id="pick-image" alt="" width="800" height="600" decoding="async" />
+      </div>
+      <div class="pick-body">
+        <h2 id="pick-title"></h2>
+        <p id="pick-description"></p>
+        <div class="pick-actions" data-rounded>
+          <button id="pick-again" type="button">换一个</button>
+          <a id="pick-link" href="#games" autofocus>就玩这个</a>
+        </div>
       </div>
     </dialog>
   </body>
