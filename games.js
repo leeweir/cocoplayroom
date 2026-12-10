@@ -15,6 +15,14 @@ export const categories = [
 // id 保持不变，方便识别上次打开的游戏。
 export const games = [
   {
+    id: 'emotion-game',
+    title: '呼呼的森林气象屋',
+    description: '和软萌的呼呼一起练习深呼吸，学会照顾自己的小情绪。',
+    category: 'puzzle',
+    image: 'assets/emotion-game.jpg',
+    url: 'https://leeweir.github.io/emotion-game/',
+  },
+  {
     id: 'southline-sunset-run',
     title: '南湾夜行',
     description: '沿着海岸开车兜风，驾驶直升机探索城市。',
