@@ -1,4 +1,5 @@
 import { allGamesLabel, categories, games } from './games.js';
+import { createFavorites, createPicker, favoritesKey, filterItems } from './library.js';
 import { flushGameClicks, trackGameClick } from './analytics.js';
 
 const gamesSection = document.querySelector('#games');
@@ -12,8 +13,13 @@ const dialog = document.querySelector('#pick-dialog');
 const lastGameKey = 'coco-game-index:last-game:v1';
 const categoryById = new Map(categories.map((category) => [category.id, category]));
 const activeCategories = categories.filter((category) => games.some((game) => game.category === category.id));
+const favorites = createFavorites(games);
+const favoritesLink = document.querySelector('#favorites-link');
+const surprise = document.querySelector('#surprise');
+const browseAll = document.querySelector('#browse-all');
+const nextRandomGame = createPicker();
+let visibleGames = [];
 let selectedGame;
-let pickBag = [];
 let pickToken = 0;
 
 function rememberGame(id) {
@@ -48,27 +54,41 @@ function icon(name) {
   return svg;
 }
 
-function gameCard(game, index) {
+// 浏览器的原生懒加载在短列表上会提前取完所有图片。只让接近视口的封面发起请求。
+const coverObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries, observer) => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    target.src = target.dataset.src;
+    observer.unobserve(target);
+  }
+}, { rootMargin: '96px 0px' }) : null;
+
+function gameCard(game) {
   const card = document.createElement('article');
   card.className = 'game-card';
   card.dataset.category = game.category;
   const link = document.createElement('a');
-  link.setAttribute('aria-label', `开始玩：${game.title}`);
+  link.setAttribute('aria-label', `打开：${game.title}`);
   bindGameLink(link, game);
 
   const cover = document.createElement('div');
   cover.className = 'cover';
   const image = new Image();
-  image.src = game.image;
-  image.alt = `${game.title}的游戏画面`;
+  image.alt = '';
   image.width = 800;
   image.height = 600;
-  image.loading = index < 4 ? 'eager' : 'lazy';
   image.decoding = 'async';
   image.addEventListener('error', () => {
     cover.classList.add('image-missing');
     cover.textContent = game.title;
   }, { once: true });
+  if (coverObserver) {
+    image.dataset.src = game.image;
+    coverObserver.observe(image);
+  } else {
+    image.loading = 'lazy';
+    image.src = game.image;
+  }
   cover.append(image);
 
   const category = document.createElement('p');
@@ -80,8 +100,37 @@ function gameCard(game, index) {
   description.className = 'card-description';
   description.textContent = game.description;
   link.append(cover, category, title, description);
-  card.append(link);
+  const favorite = document.createElement('button');
+  favorite.type = 'button';
+  favorite.className = 'favorite-button';
+  favorite.setAttribute('aria-label', '收藏' + game.title);
+  favorite.append(icon('heart'));
+  favorite.addEventListener('click', () => toggleFavorite(game, favorite));
+  card.append(link, favorite);
   return card;
+}
+
+function followFilter(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  event.preventDefault();
+  const link = event.currentTarget;
+  if (location.hash !== link.hash) history.pushState(null, '', link.href);
+  refreshCategoryLocation();
+  if (link === browseAll) categoryNav.querySelector('a').focus({ preventScroll: true });
+  if (gamesSection.getBoundingClientRect().top < 0) gamesSection.scrollIntoView({ block: 'start' });
+}
+
+function toggleFavorite(game, button) {
+  const index = visibleGames.indexOf(game);
+  favorites.toggle(game.id);
+  refreshCategoryLocation();
+  const saved = favorites.has(game.id);
+  status.textContent = (saved ? '已收藏' : '已取消收藏') + game.title;
+  document.querySelector('#storage-note').hidden = !favorites.temporary;
+  if (button.closest('article').hidden) {
+    const remaining = groupsContainer.querySelectorAll('article:not([hidden]) .favorite-button');
+    (remaining[index] ?? remaining[index - 1] ?? browseAll).focus();
+  }
 }
 
 function renderGames() {
@@ -101,58 +150,54 @@ function renderGames() {
     total.className = 'nav-count';
     const unit = document.createElement('span');
     unit.className = 'sr-only';
-    unit.textContent = '个游戏';
+    unit.textContent = '项内容';
     total.append(String(category.count), unit);
     link.append(icon(link.dataset.category), label, total);
-    link.addEventListener('click', (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      event.preventDefault();
-      const targetHash = `#${hash}`;
-      if (location.hash !== targetHash) history.pushState(null, '', link.href);
-      refreshCategoryLocation();
-      if (gamesSection.getBoundingClientRect().top < 0) gamesSection.scrollIntoView({ block: 'start' });
-    });
+    link.addEventListener('click', followFilter);
     item.append(link);
     return item;
   });
   groupsContainer.replaceChildren(...cards);
   document.querySelector('#category-links').replaceChildren(...links);
   categoryNav.hidden = !cards.length;
-  if (!cards.length) {
-    const empty = document.createElement('p');
-    empty.className = 'empty-message';
-    empty.textContent = '新的小游戏正在准备，过一会儿再来看看吧。';
-    groupsContainer.append(empty);
-  }
+  favoritesLink.hidden = !cards.length;
+  favoritesLink.addEventListener('click', followFilter);
+  browseAll.addEventListener('click', followFilter);
   refreshCategoryLocation();
 }
 
 function refreshCategoryLocation() {
-  const selected = activeCategories.find((category) => location.hash === `#category-${category.id}`);
-  let visible = 0;
-  for (const card of groupsContainer.querySelectorAll('.game-card')) {
-    card.hidden = !!selected && card.dataset.category !== selected.id;
-    if (!card.hidden) visible++;
+  // 兼容以前分享的「汽车改装」链接。
+  const hash = location.hash === '#category-garage' ? '#category-experience' : location.hash;
+  const selected = activeCategories.find((category) => hash === '#category-' + category.id);
+  const savedOnly = hash === '#favorites';
+  const filter = savedOnly ? 'favorites' : selected?.id ?? 'all';
+  visibleGames = filterItems(games, filter, favorites);
+  const visible = new Set(visibleGames.map((game) => game.id));
+  for (const card of groupsContainer.children) {
+    const id = card.querySelector('a').dataset.gameId;
+    card.hidden = !visible.has(id);
+    const button = card.querySelector('.favorite-button');
+    button.setAttribute('aria-pressed', String(favorites.has(id)));
+    button.title = favorites.has(id) ? '取消收藏' : '加入收藏';
   }
-  const categoryList = categoryNav.querySelector('ul');
-  for (const link of categoryNav.querySelectorAll('a')) {
-    if (link.hash === (selected ? location.hash : '#games')) {
-      link.setAttribute('aria-current', 'location');
-      if (selected && categoryList.scrollWidth > categoryList.clientWidth) {
-        const listBox = categoryList.getBoundingClientRect();
-        const linkBox = link.getBoundingClientRect();
-        if (linkBox.left < listBox.left || linkBox.right > listBox.right) {
-          categoryList.scrollBy({ left: linkBox.left - listBox.left - 12 });
-        }
-      }
-    } else link.removeAttribute('aria-current');
+  for (const link of [favoritesLink, ...categoryNav.querySelectorAll('a')]) {
+    const current = link === favoritesLink ? savedOnly : link.dataset.category === filter;
+    if (current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
   }
-  // 筛选后卡片上的分类标签与标题重复，只在「全部」中显示。
+  document.querySelector('#favorites-count').textContent = favorites.size;
+  document.querySelector('#empty-favorites').hidden = !savedOnly || visibleGames.length > 0;
+  surprise.disabled = visibleGames.length === 0;
+  if (dialog.open) {
+    if (!visibleGames.includes(selectedGame)) dialog.close();
+    else document.querySelector('#pick-again').disabled = visibleGames.length < 2;
+  }
   groupsContainer.classList.toggle('is-filtered', !!selected);
-  gamesHeading.textContent = selected?.title ?? allGamesHeading;
+  gamesHeading.textContent = savedOnly ? '我的收藏' : selected?.title ?? allGamesHeading;
   categoryDescription.hidden = !selected;
   categoryDescription.textContent = selected?.description ?? '';
-  status.textContent = `正在显示${selected?.title ?? allGamesLabel}，共 ${visible} 个游戏。`;
+  status.textContent = gamesHeading.textContent + '，共 ' + visibleGames.length + ' 项。';
 }
 
 function refreshRecent() {
@@ -168,26 +213,11 @@ function refreshRecent() {
   image.src = game.image;
   const link = document.querySelector('#recent-link');
   bindGameLink(link, game, 'recent');
-  link.setAttribute('aria-label', `再去玩：${game.title}`);
-}
-
-function nextRandomGame() {
-  if (!games.length) return null;
-  if (!pickBag.length) {
-    pickBag = [...games];
-    for (let i = pickBag.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pickBag[i], pickBag[j]] = [pickBag[j], pickBag[i]];
-    }
-    if (pickBag.length > 1 && pickBag[pickBag.length - 1].id === selectedGame?.id) {
-      [pickBag[0], pickBag[pickBag.length - 1]] = [pickBag[pickBag.length - 1], pickBag[0]];
-    }
-  }
-  return pickBag.pop();
+  link.setAttribute('aria-label', `再次打开：${game.title}`);
 }
 
 function pickGame() {
-  const next = nextRandomGame();
+  const next = nextRandomGame(visibleGames);
   if (!next) return;
   selectedGame = next;
   const token = ++pickToken;
@@ -197,7 +227,7 @@ function pickGame() {
   const image = document.querySelector('#pick-image');
   const cover = image.parentElement;
   cover.hidden = false;
-  image.alt = `${selectedGame.title}的游戏画面`;
+  image.alt = '';
   image.onload = () => {
     if (token === pickToken) image.classList.remove('is-loading');
   };
@@ -209,14 +239,14 @@ function pickGame() {
   if (image.complete && image.naturalWidth > 0) image.classList.remove('is-loading');
   const link = document.querySelector('#pick-link');
   bindGameLink(link, selectedGame, 'random');
-  link.setAttribute('aria-label', `就玩这个：${selectedGame.title}`);
-  document.querySelector('#pick-again').disabled = games.length < 2;
+  link.setAttribute('aria-label', `就选这个：${selectedGame.title}`);
+  document.querySelector('#pick-again').disabled = visibleGames.length < 2;
   if (!dialog.open) dialog.showModal();
 }
 
 window.addEventListener('hashchange', refreshCategoryLocation);
 window.addEventListener('popstate', refreshCategoryLocation);
-document.querySelector('#surprise').addEventListener('click', pickGame);
+surprise.addEventListener('click', pickGame);
 document.querySelector('#pick-again').addEventListener('click', pickGame);
 document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => {
@@ -224,14 +254,19 @@ dialog.addEventListener('click', (event) => {
   if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
 });
 document.addEventListener('DOMContentLoaded', () => flushGameClicks(), { once: true });
-window.addEventListener('pageshow', () => {
+function refreshLibrary() {
+  favorites.refresh();
+  refreshCategoryLocation();
   refreshRecent();
+}
+window.addEventListener('pageshow', () => {
+  refreshLibrary();
   flushGameClicks();
 });
 window.addEventListener('storage', (event) => {
-  if (event.key === lastGameKey || event.key === null) refreshRecent();
+  if (event.key === lastGameKey || event.key === favoritesKey || event.key === null) refreshLibrary();
 });
 
 renderGames();
 refreshRecent();
-document.querySelector('#surprise').hidden = !games.length;
+surprise.hidden = !games.length;

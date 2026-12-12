@@ -8,6 +8,8 @@ const maxAssetBytes = 150 * 1024;
 
 assert.ok(games.length > 0, 'Add at least one game.');
 assert.equal(new Set(games.map((game) => game.id)).size, games.length, 'Game ids must be unique.');
+assert.equal(new Set(games.map((game) => game.url)).size, games.length, 'Each URL should appear only once.');
+const tagDirectory = await readFile(new URL('../ANALYTICS.md', import.meta.url), 'utf8');
 assert.ok(categories.length > 0, 'Add at least one game category.');
 const categoryIds = new Set(categories.map((category) => category.id));
 assert.equal(categoryIds.size, categories.length, 'Category ids must be unique.');
@@ -24,7 +26,13 @@ for (const game of games) {
   assert.ok(categoryIds.has(game.category), `${game.id}: unknown category`);
   assert.ok(/^https:\/\//i.test(game.url) && URL.canParse(game.url), `${game.id}: expected an absolute HTTPS game URL`);
   assert.match(game.image, /^assets\/[a-z0-9-]+\.(jpg|webp)$/, `${game.id}: covers are assets/<name>.jpg or .webp without a version query`);
-  await access(new URL(`../${game.image}`, import.meta.url));
+  const row = '| ' + game.title + ' | `' + game.id + '` | `' + new URL(game.url).pathname + '` |';
+  assert.ok(tagDirectory.includes(row), game.id + ': update the tag directory in ANALYTICS.md');
+  const cover = await readFile(new URL(`../${game.image}`, import.meta.url));
+  const headerOK = game.image.endsWith('.jpg')
+    ? cover[0] === 0xff && cover[1] === 0xd8 && cover[2] === 0xff
+    : cover.toString('ascii', 0, 4) === 'RIFF' && cover.toString('ascii', 8, 12) === 'WEBP';
+  assert.ok(headerOK, game.id + ': invalid cover header');
 }
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const css = await readFile(new URL('../style.css', import.meta.url), 'utf8');
@@ -51,7 +59,7 @@ const requiredStaticAssets = [
   roundedFontFile,
   'assets/resource-han-rounded-OFL.txt',
 ];
-for (const file of [...requiredStaticAssets, ...manifestIcons, 'manifest.webmanifest', 'style.css', 'app.js', 'analytics.js']) {
+for (const file of [...requiredStaticAssets, ...manifestIcons, 'manifest.webmanifest', 'style.css', 'app.js', 'library.js', 'analytics.js']) {
   await access(new URL(`../${file}`, import.meta.url));
 }
 const expectedAssets = new Set([...requiredStaticAssets, ...manifestIcons, ...games.map((game) => game.image)].map((file) => file.replace(/^assets\//, '')));

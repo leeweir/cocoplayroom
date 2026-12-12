@@ -6,8 +6,8 @@ export const categories = [
   { id: 'life', title: '经营生活', description: '做爆米花、调奶茶，再去小镇逛一逛。' },
   { id: 'care', title: '装扮养成', description: '搭配喜欢的裙装，照顾软乎乎的小猫。' },
   { id: 'puzzle', title: '益智解谜', description: '找线索、想办法，解开一个个小谜题。' },
-  { id: 'explore', title: '探索漫游', description: '去旅行、逛宫殿，发现小世界里的新风景。' },
-  { id: 'garage', title: '汽车改装', description: '挑车漆、换轮毂，把跑车变成喜欢的样子。' },
+  { id: 'explore', title: '探索漫游', description: '去旅行、开汽车，发现小世界里的新风景。' },
+  { id: 'experience', title: '互动体验', description: '在城市和园林里漫游，或给跑车换个新造型。' },
 ];
 
 // 按游戏上线时间从新到旧维护；新上线的游戏添加到数组最前面。
@@ -15,12 +15,28 @@ export const categories = [
 // id 保持不变，方便识别上次打开的游戏。
 export const games = [
   {
+    id: 'lujiazui',
+    title: '上海陆家嘴',
+    description: '飞过黄浦江，去云端看东方明珠。',
+    category: 'experience',
+    image: 'assets/lujiazui.jpg',
+    url: 'https://leeweir.github.io/lujiazui/',
+  },
+  {
     id: 'dragon-popcorn-shop',
     title: '小火龙的爆米花店',
     description: '和噗噗摘果子，做一桶爆米花。',
     category: 'life',
     image: 'assets/dragon-popcorn-shop.jpg',
     url: 'https://leeweir.github.io/dragon-popcorn-shop/',
+  },
+  {
+    id: 'shangxia-tianguang',
+    title: '圆明园·上下天光',
+    description: '沿曲桥走进书斋，登楼看湖光。',
+    category: 'experience',
+    image: 'assets/shangxia-tianguang.jpg',
+    url: 'https://leeweir.github.io/shangxia-tianguang/',
   },
   {
     id: 'southline-sunset-run',
@@ -58,7 +74,7 @@ export const games = [
     id: 'forbidden-city-axis',
     title: '紫禁城·中轴九阙',
     description: '沿着中轴逛宫殿，看看故宫的日与夜。',
-    category: 'explore',
+    category: 'experience',
     image: 'assets/forbidden-city-axis.jpg',
     url: 'https://leeweir.github.io/forbidden-city-axis/',
   },
@@ -66,7 +82,7 @@ export const games = [
     id: 'supercar',
     title: '流光跑车工作室',
     description: '挑一辆喜欢的跑车，换颜色、开车灯。',
-    category: 'garage',
+    category: 'experience',
     image: 'assets/supercar.jpg',
     url: 'https://leeweir.github.io/supercar/',
   },

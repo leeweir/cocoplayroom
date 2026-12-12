@@ -1,3 +1,4 @@
+import { addFallback } from './fallback.mjs';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -17,7 +18,7 @@ createServer(async (request, response) => {
     if ((await stat(path)).isDirectory()) path = resolve(path, 'index.html');
     const content = await readFile(path);
     response.writeHead(200, { 'Content-Type': mime[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    response.end(content);
+    response.end(path === resolve(root, 'index.html') && !process.argv[2] ? addFallback(content.toString()) : content);
   } catch {
     response.writeHead(404); response.end('Not found');
   }

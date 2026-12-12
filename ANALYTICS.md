@@ -10,7 +10,9 @@
 | --- | --- | --- |
 | 博客 | `blog` | `/`、`/blog/`、`/posts/…` 等 |
 | 可可的游戏小屋（入口） | `playroom` | `/cocoplayroom/` |
+| 上海陆家嘴 | `lujiazui` | `/lujiazui/` |
 | 小火龙的爆米花店 | `dragon-popcorn-shop` | `/dragon-popcorn-shop/` |
+| 圆明园·上下天光 | `shangxia-tianguang` | `/shangxia-tianguang/` |
 | 南湾夜行 | `southline-sunset-run` | `/southline-sunset-run/` |
 | 疯狂动物城·侦探档案 | `zoocity` | `/zoocity/` |
 | 小小旅行家 Coco | `cocotravel` | `/cocotravel/` |
@@ -41,7 +43,7 @@
 
 ## 游戏入口事件
 
-普通卡片、上次玩的游戏、随机推荐统一通过 `analytics.js` 上报 `game_click`，继承入口的 `playroom` 标签。
+普通卡片（含收藏列表和互动体验）、上次打开的内容、随机推荐统一通过 `analytics.js` 上报 `game_click`，继承入口的 `playroom` 标签。
 
 | 属性 | 内容 |
 | --- | --- |
@@ -49,7 +51,7 @@
 | `game_title` | 游戏名称，例如「喵呜小屋」 |
 | `entry_source` | `card` 普通卡片、`recent` 上次玩的游戏、`random` 随机推荐 |
 
-左键、触屏、键盘激活及鼠标中键点击都会记录；切换分类、抽取推荐、返回入口不会产生游戏点击事件。按 Events 查看 `game_click`，按属性查看游戏与点击入口。
+左键、触屏、键盘激活及鼠标中键点击都会记录；收藏和取消收藏、切换分类、抽取推荐、返回入口不会产生游戏点击事件。按 Events 查看 `game_click`，按属性查看游戏与点击入口。
 
 游戏链接使用浏览器原生跳转。若点击早于 Umami 脚本就绪，入口用 `sessionStorage` 暂存上述三个属性，在本页就绪或同一标签页返回入口时交给 Umami 一次。关闭标签页会结束这次暂存。浏览器禁用存储时，仅在当前页面的内存中等待。上报沿用 Umami 的域名设置，打开游戏无需等待网络响应。
 

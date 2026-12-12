@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "check": "node --check app.js && node --check games.js && node --check analytics.js && node --test tests/analytics.test.js && node scripts/check.mjs",
+    "check": "node --check app.js && node --check games.js && node --check analytics.js && node --check library.js && node --check scripts/check-live.mjs && node --test && node scripts/check.mjs",
+    "check:live": "node scripts/check-live.mjs",
     "build": "node scripts/build.mjs",
     "preview": "node scripts/build.mjs && node scripts/serve.mjs dist"
   }
