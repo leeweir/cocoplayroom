@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 博客 | `blog` | `/`、`/blog/`、`/posts/…` 等 |
 | 可可的游戏小屋（入口） | `playroom` | `/cocoplayroom/` |
+| 小火龙的爆米花店 | `dragon-popcorn-shop` | `/dragon-popcorn-shop/` |
 | 呼呼的森林气象屋 | `emotion-game` | `/emotion-game/` |
 | 南湾夜行 | `southline-sunset-run` | `/southline-sunset-run/` |
 | 疯狂动物城·侦探档案 | `zoocity` | `/zoocity/` |

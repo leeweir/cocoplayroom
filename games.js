@@ -3,7 +3,7 @@ export const allGamesLabel = '全部';
 // 分类顺序只决定导航顺序；空分类不会显示。
 // 每个分类在 index.html 有剪纸图标 #icon-<id>，在 style.css 有同名配色，新增分类时两处都要补。
 export const categories = [
-  { id: 'life', title: '经营生活', description: '煮奶茶、逛小镇，把小日子过得有声有色。' },
+  { id: 'life', title: '经营生活', description: '做爆米花、调奶茶，再去小镇逛一逛。' },
   { id: 'care', title: '装扮养成', description: '搭配喜欢的裙装，照顾软乎乎的小猫。' },
   { id: 'puzzle', title: '益智解谜', description: '找线索、想办法，解开一个个小谜题。' },
   { id: 'explore', title: '探索漫游', description: '去旅行、逛宫殿，发现小世界里的新风景。' },
@@ -14,6 +14,14 @@ export const categories = [
 // 全部游戏和分类筛选共用此顺序，并把新封面放进 assets/。
 // id 保持不变，方便识别上次打开的游戏。
 export const games = [
+  {
+    id: 'dragon-popcorn-shop',
+    title: '小火龙的爆米花店',
+    description: '和噗噗摘果子，做一桶爆米花。',
+    category: 'life',
+    image: 'assets/dragon-popcorn-shop.jpg',
+    url: 'https://leeweir.github.io/dragon-popcorn-shop/',
+  },
   {
     id: 'emotion-game',
     title: '呼呼的森林气象屋',
