@@ -76,7 +76,8 @@ h1 { margin: 0; font-size: clamp(32px, 4.2vw, 50px); line-height: 1.25; letter-s
 h2 { margin: 0; font-size: 24px; line-height: 1.5; letter-spacing: .02em; }
 .category-description { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 /* Layers: sticky category navigation 2; skip link 4; dialog uses the top layer. */
-.category-nav { position: sticky; z-index: 2; top: 0; padding: 10px 0 14px; margin-bottom: 8px; background: var(--paper); }
+/* 分类栏背景外留出 12px，容纳卡片上浮 4px、焦点框间距 4px 和线宽 3px。 */
+.category-nav { position: sticky; z-index: 2; top: 0; padding: 10px 0; margin-bottom: 12px; background: var(--paper); }
 /* position: relative 让分类数量里的隐藏文字随列表滚动裁切，不撑宽整页；8px 上下内边距避免圆角焦点框被裁。 */
 .category-nav ul { position: relative; list-style: none; margin: -4px -2px; padding: 8px 6px; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .category-nav li { flex: none; }
@@ -151,7 +152,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .welcome-actions { gap: 8px 16px; }
   .collection { padding-top: 18px; }
   h2 { font-size: 21px; }
-  .category-nav { margin-inline: -16px; padding: 8px 12px 12px; margin-bottom: 4px; }
+  .category-nav { margin-inline: -16px; padding: 8px 12px 4px; }
   .category-nav ul { gap: 8px; }
   .category-nav a { min-height: 48px; padding: 4px 10px 4px 8px; font-size: 14px; }
   .category-nav .icon { width: 26px; height: 26px; }
@@ -202,7 +203,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .recent { grid-column: 1 / -1; grid-row: 3; margin-top: 4px; }
   .collection { padding-top: 4px; }
   #games-title, .category-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .category-nav { padding-block: 3px 5px; }
+  .category-nav { padding-block: 3px 1px; }
   .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px; }
   .game-card a { padding: 6px 6px 10px; }
   .game-card h3 { font-size: 15px; }
