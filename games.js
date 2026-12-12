@@ -3,7 +3,7 @@ export const allGamesLabel = '全部';
 // 分类顺序只决定导航顺序；空分类不会显示。
 // 每个分类在 index.html 有剪纸图标 #icon-<id>，在 style.css 有同名配色，新增分类时两处都要补。
 export const categories = [
-  { id: 'life', title: '经营生活', description: '做爆米花、调奶茶，再去小镇逛一逛。' },
+  { id: 'life', title: '经营生活', description: '当老师、开小店，去小镇种草莓。' },
   { id: 'care', title: '装扮养成', description: '搭配喜欢的裙装，照顾软乎乎的小猫。' },
   { id: 'puzzle', title: '益智解谜', description: '找线索、想办法，解开一个个小谜题。' },
   { id: 'explore', title: '探索漫游', description: '去旅行、开汽车，发现小世界里的新风景。' },
@@ -14,6 +14,15 @@ export const categories = [
 // 全部游戏和分类筛选共用此顺序，并把新封面放进 assets/。
 // id 保持不变，方便识别收藏。新内容填写 released（北京时间 YYYY-MM-DD），显示七天「新」贴纸。
 export const games = [
+  {
+    id: 'teacher-game',
+    released: '2026-12-13',
+    title: '我的老师日记',
+    description: '当小老师，点名提问，带同学们做操。',
+    category: 'life',
+    image: 'assets/teacher-game.jpg',
+    url: 'https://leeweir.github.io/teacher-game/',
+  },
   {
     id: 'lujiazui',
     released: '2026-12-12',
