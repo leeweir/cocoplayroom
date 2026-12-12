@@ -23,6 +23,10 @@ for (const game of games) {
   for (const key of ['id', 'title', 'description', 'image', 'url']) {
     assert.ok(typeof game[key] === 'string' && game[key].trim(), `${game.id}: missing ${key}`);
   }
+  if (game.released !== undefined) {
+    const date = new Date(game.released + 'T00:00:00Z');
+    assert.ok(Number.isFinite(+date) && date.toISOString().slice(0, 10) === game.released, game.id + ': invalid release date');
+  }
   assert.ok(categoryIds.has(game.category), `${game.id}: unknown category`);
   assert.ok(/^https:\/\//i.test(game.url) && URL.canParse(game.url), `${game.id}: expected an absolute HTTPS game URL`);
   assert.match(game.image, /^assets\/[a-z0-9-]+\.(jpg|webp)$/, `${game.id}: covers are assets/<name>.jpg or .webp without a version query`);

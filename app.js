@@ -1,5 +1,5 @@
 import { allGamesLabel, categories, games } from './games.js';
-import { createFavorites, createPicker, favoritesKey, filterItems } from './library.js';
+import { createFavorites, createPicker, favoritesKey, filterItems, gardenTheme, isNewRelease, untilMidnight } from './library.js';
 import { flushGameClicks, trackGameClick } from './analytics.js';
 
 const gamesSection = document.querySelector('#games');
@@ -21,6 +21,10 @@ const nextRandomGame = createPicker();
 let visibleGames = [];
 let selectedGame;
 let pickToken = 0;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let roll = null;
+let calendarTimer;
+const releaseBadges = [];
 
 function rememberGame(id) {
   // 只记录入口使用情况，绝不读写各个游戏的存档。
@@ -67,6 +71,7 @@ function gameCard(game) {
   const card = document.createElement('article');
   card.className = 'game-card';
   card.dataset.category = game.category;
+  card.classList.toggle('long-title', [...game.title].length >= 8);
   const link = document.createElement('a');
   link.setAttribute('aria-label', `打开：${game.title}`);
   bindGameLink(link, game);
@@ -94,6 +99,11 @@ function gameCard(game) {
   const category = document.createElement('p');
   category.className = 'card-category';
   category.append(icon(game.category), categoryById.get(game.category).title);
+  if (game.released) {
+    const badge = document.querySelector('#new-label').content.firstElementChild.cloneNode(true);
+    releaseBadges.push({ game, link, badge });
+    category.append(badge);
+  }
   const title = document.createElement('h3');
   title.textContent = game.title;
   const description = document.createElement('p');
@@ -120,11 +130,30 @@ function followFilter(event) {
   if (gamesSection.getBoundingClientRect().top < 0) gamesSection.scrollIntoView({ block: 'start' });
 }
 
+function celebrate(button) {
+  if (reducedMotion.matches || !button.animate) return;
+  const heart = button.querySelector('.icon');
+  heart.animate([
+    { transform: 'scale(.8)' }, { transform: 'scale(1.35) rotate(-8deg)', offset: .34 },
+    { transform: 'scale(.94)', offset: .68 }, { transform: 'scale(1)' },
+  ], { duration: 360, easing: 'ease-out' });
+  const stars = icon('sparkles');
+  stars.classList.add('sparkles');
+  button.append(stars);
+  const burst = stars.animate([
+    { transform: 'scale(.36) rotate(-12deg)', opacity: 0 },
+    { transform: 'scale(.92)', opacity: 1, offset: .36 },
+    { transform: 'scale(1.16) translateY(-3px)', opacity: 0 },
+  ], { duration: 490, easing: 'ease-out' });
+  burst.onfinish = burst.oncancel = () => stars.remove();
+}
+
 function toggleFavorite(game, button) {
   const index = visibleGames.indexOf(game);
   favorites.toggle(game.id);
   refreshCategoryLocation();
   const saved = favorites.has(game.id);
+  if (saved) celebrate(button);
   status.textContent = (saved ? '已收藏' : '已取消收藏') + game.title;
   document.querySelector('#storage-note').hidden = !favorites.temporary;
   if (button.closest('article').hidden) {
@@ -167,6 +196,7 @@ function renderGames() {
 }
 
 function refreshCategoryLocation() {
+  cancelRoll();
   // 兼容以前分享的「汽车改装」链接。
   const hash = location.hash === '#category-garage' ? '#category-experience' : location.hash;
   const selected = activeCategories.find((category) => hash === '#category-' + category.id);
@@ -193,7 +223,6 @@ function refreshCategoryLocation() {
     if (!visibleGames.includes(selectedGame)) dialog.close();
     else document.querySelector('#pick-again').disabled = visibleGames.length < 2;
   }
-  groupsContainer.classList.toggle('is-filtered', !!selected);
   gamesHeading.textContent = savedOnly ? '我的收藏' : selected?.title ?? allGamesHeading;
   categoryDescription.hidden = !selected;
   categoryDescription.textContent = selected?.description ?? '';
@@ -214,6 +243,31 @@ function refreshRecent() {
   const link = document.querySelector('#recent-link');
   bindGameLink(link, game, 'recent');
   link.setAttribute('aria-label', `再次打开：${game.title}`);
+}
+
+// 转动期间不提前抽取。当用户切换分类、离开或关闭弹窗时，取消这次推荐。
+function cancelRoll() {
+  if (!roll) return;
+  roll.cancel();
+  roll = null;
+}
+
+function rollAndPick(event) {
+  if (roll || !visibleGames.length) return;
+  const dice = event.currentTarget.querySelector('.icon');
+  if (reducedMotion.matches || !dice.animate) return pickGame();
+  const animation = dice.animate([
+    { transform: 'translateY(0) rotate(0)' },
+    { transform: 'translateY(-7px) rotate(155deg)', offset: .38 },
+    { transform: 'translateY(1px) rotate(325deg)', offset: .8 },
+    { transform: 'translateY(0) rotate(360deg)' },
+  ], { duration: 380, easing: 'ease-in-out' });
+  roll = animation;
+  animation.onfinish = () => {
+    if (roll !== animation) return;
+    roll = null;
+    pickGame();
+  };
 }
 
 function pickGame() {
@@ -246,20 +300,42 @@ function pickGame() {
 
 window.addEventListener('hashchange', refreshCategoryLocation);
 window.addEventListener('popstate', refreshCategoryLocation);
-surprise.addEventListener('click', pickGame);
-document.querySelector('#pick-again').addEventListener('click', pickGame);
+surprise.addEventListener('click', rollAndPick);
+document.querySelector('#pick-again').addEventListener('click', rollAndPick);
+dialog.addEventListener('close', cancelRoll);
+window.addEventListener('pagehide', cancelRoll);
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') cancelRoll();
+});
 document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => {
   const box = dialog.getBoundingClientRect();
   if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
 });
 document.addEventListener('DOMContentLoaded', () => flushGameClicks(), { once: true });
+
+function refreshCalendar() {
+  const now = Date.now();
+  document.querySelector('#season-art').setAttribute('href', '#' + gardenTheme(now));
+  for (const { game, link, badge } of releaseBadges) {
+    badge.hidden = !isNewRelease(game.released, now);
+    link.setAttribute('aria-label', (badge.hidden ? '打开：' : '新上线，打开：') + game.title);
+  }
+  // 页面跨天一直开着时，也能按时更换季节装饰、取下过期贴纸。
+  clearTimeout(calendarTimer);
+  calendarTimer = setTimeout(refreshCalendar, untilMidnight(now));
+}
+
 function refreshLibrary() {
   favorites.refresh();
   refreshCategoryLocation();
   refreshRecent();
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshCalendar();
+});
 window.addEventListener('pageshow', () => {
+  refreshCalendar();
   refreshLibrary();
   flushGameClicks();
 });
@@ -268,5 +344,6 @@ window.addEventListener('storage', (event) => {
 });
 
 renderGames();
+refreshCalendar();
 refreshRecent();
 surprise.hidden = !games.length;

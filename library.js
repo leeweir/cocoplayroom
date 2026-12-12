@@ -61,3 +61,37 @@ export function createPicker() {
     return previous;
   };
 }
+
+// 显示日期按北京时间计算，避免不同地区访问时在午夜提前换日。
+const dayMs = 24 * 60 * 60 * 1000;
+const beijingOffset = 8 * 60 * 60 * 1000;
+
+export function untilMidnight(now = Date.now()) {
+  return dayMs - ((now + beijingOffset) % dayMs);
+}
+
+export function isNewRelease(released, now = Date.now()) {
+  if (!released) return false;
+  const age = now - Date.parse(released + 'T00:00:00+08:00');
+  return age >= 0 && age < 7 * dayMs;
+}
+
+export function gardenTheme(now = Date.now()) {
+  const local = new Date(now + beijingOffset);
+  const month = local.getUTCMonth() + 1;
+  const day = local.getUTCDate();
+  if (month === 12 && day >= 20 && day <= 25) return 'christmas';
+  if (month <= 3) {
+    try {
+      const lunar = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
+        month: 'numeric', day: 'numeric', timeZone: 'Asia/Shanghai',
+      });
+      if (lunar.resolvedOptions().calendar === 'chinese') {
+        const parts = lunar.formatToParts(now);
+        const field = (type) => Number(parts.find((part) => part.type === type)?.value);
+        if (field('month') === 1 && field('day') <= 15) return 'lunar';
+      }
+    } catch { /* 无农历支持的浏览器仍显示四季装饰。 */ }
+  }
+  return ['winter', 'spring', 'summer', 'autumn'][Math.floor(month % 12 / 3)];
+}

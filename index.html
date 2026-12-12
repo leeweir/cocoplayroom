@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fef9ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#fffaf0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#24211e" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="可可的游戏小屋，挑一个喜欢的小游戏，或是走进互动体验。经营生活、装扮养成、益智解谜、探索漫游，随时回来找你的收藏。" />
     <meta property="og:type" content="website" />
@@ -16,6 +16,7 @@
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" href="assets/resource-han-rounded-bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/welcome.webp" as="image" fetchpriority="high" />
     <link rel="stylesheet" href="style.css" />
     <!-- 模块和 defer 脚本按文档顺序执行：入口先渲染游戏，统计脚本随后执行。 -->
     <link rel="modulepreload" href="games.js" />
@@ -79,6 +80,60 @@
       <symbol id="icon-heart" viewBox="0 0 24 24">
         <path d="M12 21S2 15.2 2 8.4C2 3 8.3 1.2 12 6c3.7-4.8 10-3 10 2.4C22 15.2 12 21 12 21Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
       </symbol>
+      <symbol id="icon-sparkles" viewBox="0 0 60 60">
+        <path fill="#ed9d26" d="M13 3Q14 12 21 13Q14 14 13 22Q12 14 5 13Q12 12 13 3ZM45 38Q46 45 53 46Q46 47 45 54Q44 47 37 46Q44 45 45 38Z" />
+        <path fill="#ef8050" d="M46 5Q47 12 54 13Q47 14 46 21Q45 14 38 13Q45 12 46 5ZM12 37Q13 42 18 43Q13 44 12 50Q11 44 6 43Q11 42 12 37Z" />
+        <circle cx="29" cy="5" r="2.5" fill="#f9bc32" />
+      </symbol>
+      <!-- 花园角落的时令剪纸，和主插画分开以保持原画清晰。 -->
+      <symbol id="winter" viewBox="0 0 146 112">
+        <defs><g id="snow-crystal" fill="none" stroke="#76abc1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path id="crystal-axis" d="M0-33V33M-9-25 0-16 9-25M-9 25 0 16 9 25" />
+          <use href="#crystal-axis" transform="rotate(60)" />
+          <use href="#crystal-axis" transform="rotate(-60)" />
+        </g></defs>
+        <use href="#snow-crystal" transform="translate(45 46) rotate(14)" />
+        <use href="#snow-crystal" transform="translate(114 84) scale(.57)" />
+      </symbol>
+      <symbol id="spring" viewBox="0 0 146 112">
+        <g transform="translate(44 57) rotate(-15)">
+          <g id="blossom" fill="#ef93a4">
+            <ellipse id="petal" cy="-19" rx="14" ry="19" />
+            <use href="#petal" transform="rotate(72)" /><use href="#petal" transform="rotate(144)" />
+            <use href="#petal" transform="rotate(216)" /><use href="#petal" transform="rotate(288)" />
+            <circle r="10" fill="#ffda69" />
+          </g>
+        </g>
+        <use href="#blossom" transform="translate(109 78) scale(.6)" />
+        <path d="M83 49Q83 19 118 18Q110 46 83 49" fill="#85b86a" />
+      </symbol>
+      <symbol id="summer" viewBox="0 0 146 112">
+        <g transform="translate(71 61) rotate(21)">
+          <path fill="#63bab7" d="M0 0C-60-88-78-7-24 2Q-59 48-5 26L0 0C60-88 78-7 24 2Q59 48 5 26Z" />
+          <path fill="#ffcf53" d="M-9-1Q-44-46-42-15Q-37-1-9-1M9-1Q44-46 42-15Q37-1 9-1" />
+          <path fill="none" stroke="#704438" stroke-width="5" stroke-linecap="round" d="M0 22V-5Q0-21-10-25M0-5Q0-21 10-25" />
+        </g>
+      </symbol>
+      <symbol id="autumn" viewBox="0 0 146 112">
+        <path d="M14 78Q2 25 83 11Q89 74 14 78Z" fill="#df783f" />
+        <path d="M85 58Q130 53 138 100Q87 100 85 58" fill="#ecb344" />
+        <path d="M7 92Q27 56 62 32M83 55 122 87" stroke="#a04a31" stroke-width="5" stroke-linecap="round" fill="none" />
+      </symbol>
+      <symbol id="lunar" viewBox="0 0 146 112">
+        <defs><g id="lantern">
+          <path stroke="#d78528" stroke-width="5" d="M0-54V46" />
+          <ellipse rx="32" ry="24" fill="#d4442a" />
+          <ellipse rx="17" ry="24" fill="#fa6342" />
+          <path d="M-13-24H13M-13 24H13M0 35V48" stroke="#efad22" stroke-width="8" stroke-linecap="round"/>
+        </g></defs>
+        <use href="#lantern" transform="translate(39 56)" />
+        <use href="#lantern" transform="translate(110 38) scale(.72)" />
+      </symbol>
+      <symbol id="christmas" viewBox="0 0 146 112">
+        <path fill="#579569" d="M71 65Q59 18 14 15Q35 34 14 47Q40 37 40 65Q50 51 71 65ZM71 65Q85 20 132 16Q116 29 128 49Q98 38 100 66Q84 51 71 65Z"/>
+        <g fill="#d44436"><circle cx="57" cy="65" r="14"/><circle cx="86" cy="62" r="14"/><circle cx="73" cy="85" r="14"/></g>
+        <path d="M50 60h2m28-4h2M66 80h2" stroke="#ffe3ad" stroke-width="6" stroke-linecap="round" />
+      </symbol>
       <symbol id="icon-dice" viewBox="0 0 32 32">
         <g transform="rotate(-8 16 16)">
           <rect x="5" y="5" width="22" height="22" rx="6" fill="#fff8ec" />
@@ -91,7 +146,7 @@
     <a class="skip-link" href="#games">跳到内容列表</a>
     <header class="site-header shell">
       <a class="brand" href="./" aria-label="可可的游戏小屋，首页">
-        <span class="brand-mark" aria-hidden="true">c</span>
+        <img class="brand-mark" src="assets/favicon.svg" width="42" height="42" alt="" />
         <span class="brand-name" data-rounded>可可的游戏小屋</span>
       </a>
       <span class="header-note">爸爸做的，每一份小快乐</span>
@@ -103,9 +158,31 @@
 
     <main class="shell">
       <section class="welcome" aria-labelledby="welcome-title">
-        <img class="welcome-art" src="assets/welcome.webp" alt="小猫和小兔坐在花园里，身旁停着一列小火车" width="880" height="469" fetchpriority="high" decoding="async" />
+        <svg class="welcome-art" viewBox="0 0 880 469" width="880" height="469" role="img" aria-label="小猫和小兔坐在花园里，身旁停着一列小火车">
+          <defs>
+            <image id="garden" href="assets/welcome.webp" width="880" height="469" />
+            <!-- 只把耳根以上的部分单独分层，在头顶重叠一小段，避免转动时露缝。 -->
+            <clipPath id="garden-base"><path d="M0 0H472V137L540 139 545 113 565 84V0H880V469H0Z" /></clipPath>
+            <clipPath id="garden-ear"><path d="M472 0V141L540 143 545 113 565 84V0Z" /></clipPath>
+            <radialGradient id="fur">
+              <stop offset=".72" stop-color="#ffd394" />
+              <stop offset="1" stop-color="#ffd394" stop-opacity="0" />
+            </radialGradient>
+            <g id="closed-eye">
+              <ellipse rx="17" ry="18" fill="url(#fur)" />
+              <path d="M-10 0Q0 9 10 0" fill="none" stroke="#583a28" stroke-width="4" stroke-linecap="round" />
+            </g>
+          </defs>
+          <use href="#garden" clip-path="url(#garden-base)" />
+          <g class="rabbit-ear"><use href="#garden" clip-path="url(#garden-ear)" /></g>
+          <g class="cat-blink">
+            <use href="#closed-eye" transform="translate(333 161) rotate(-20)" />
+            <use href="#closed-eye" transform="translate(405 134) rotate(-20)" />
+          </g>
+          <use id="season-art" href="#winter" x="76" y="14" width="146" height="112" />
+        </svg>
         <div class="welcome-copy">
-          <h1 id="welcome-title">今天，想怎么玩？</h1>
+          <h1 id="welcome-title">今天，想<span>怎么玩<svg viewBox="0 0 110 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 6Q42 1 103 3Q111 4 106 8Q55 7 5 11Q-1 12 3 6" /></svg></span>？</h1>
           <p class="welcome-description">当小店长、照顾小猫，<span>或是去看看世界。</span></p>
           <div class="welcome-actions">
             <button class="surprise-button" id="surprise" type="button" data-rounded hidden>
@@ -136,28 +213,30 @@
         <div class="empty-message" id="empty-favorites" hidden>
           <svg class="icon" aria-hidden="true"><use href="#icon-heart" /></svg>
           <h3>还没有收藏</h3>
-          <p>点一下封面右上角的爱心，就能在这里找到它。</p>
+          <p>点一下标题旁的爱心，就能在这里找到它。</p>
           <a id="browse-all" href="#games" data-rounded>去挑一挑</a>
         </div>
       </section>
     </main>
 
+    <template id="new-label"><span class="new-label" data-rounded>新</span></template>
+
     <footer class="site-footer shell">
-      <span class="footer-mark" aria-hidden="true">c</span>
+      <img class="footer-mark" src="assets/favicon.svg" width="34" height="34" alt="" />
       <p>给可可的游戏小屋 <span>每次来，都有小快乐。</span></p>
       <p class="footer-tip">玩一会儿，也记得让眼睛休息一下呀。</p>
     </footer>
 
     <dialog class="pick-dialog" id="pick-dialog" aria-labelledby="pick-title" aria-describedby="pick-description">
-      <button class="close-dialog" id="close-dialog" type="button" aria-label="关闭推荐">×</button>
       <div class="pick-cover">
         <img id="pick-image" alt="" width="800" height="600" decoding="async" />
       </div>
       <div class="pick-body">
+        <button class="close-dialog" id="close-dialog" type="button" aria-label="关闭推荐">×</button>
         <h2 id="pick-title"></h2>
         <p id="pick-description"></p>
         <div class="pick-actions" data-rounded>
-          <button id="pick-again" type="button">换一个</button>
+          <button id="pick-again" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-dice" /></svg>换一个</button>
           <a id="pick-link" href="#games" autofocus>就选这个</a>
         </div>
       </div>

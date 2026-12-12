@@ -12,10 +12,11 @@ export const categories = [
 
 // 按游戏上线时间从新到旧维护；新上线的游戏添加到数组最前面。
 // 全部游戏和分类筛选共用此顺序，并把新封面放进 assets/。
-// id 保持不变，方便识别上次打开的游戏。
+// id 保持不变，方便识别收藏。新内容填写 released（北京时间 YYYY-MM-DD），显示七天「新」贴纸。
 export const games = [
   {
     id: 'lujiazui',
+    released: '2026-12-12',
     title: '上海陆家嘴',
     description: '飞过黄浦江，去云端看东方明珠。',
     category: 'experience',
@@ -24,6 +25,7 @@ export const games = [
   },
   {
     id: 'dragon-popcorn-shop',
+    released: '2026-12-12',
     title: '小火龙的爆米花店',
     description: '和噗噗摘果子，做一桶爆米花。',
     category: 'life',
@@ -32,6 +34,7 @@ export const games = [
   },
   {
     id: 'shangxia-tianguang',
+    released: '2026-12-12',
     title: '圆明园·上下天光',
     description: '沿曲桥走进书斋，登楼看湖光。',
     category: 'experience',

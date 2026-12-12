@@ -37,6 +37,7 @@ sips -z 600 800 -s format jpeg -s formatOptions 78 /tmp/cover.png --out assets/n
 ```js
 {
   id: 'new-game',
+  released: '2026-12-12', // 换成实际的上线日期（北京时间）
   title: '新游戏的名字',
   description: '一句小朋友看得懂的介绍。',
   category: 'puzzle',
@@ -48,7 +49,7 @@ sips -z 600 800 -s format jpeg -s formatOptions 78 /tmp/cover.png --out assets/n
 3. 在 `ANALYTICS.md` 中补上名称、标签和路径，再运行 `npm run check`。如果提示圆体字体缺字（新游戏名里有新字），按下方「圆体字体」重新生成子集。
 4. 确认独立页面已上线，运行 `npm run check:live`，通过后提交并推送到 `main`。
 
-分类在 `games.js` 的 `categories` 中维护，当前为 `life` 经营生活、`care` 装扮养成、`puzzle` 益智解谜、`explore` 探索漫游、`experience` 互动体验。旧的 `#category-garage` 链接也会进入互动体验。卡片底色、分类按钮和推荐弹窗都跟随分类配色。新增分类时，在 `index.html` 加一个剪纸图标 `<symbol id="icon-<id>">`，在 `style.css` 加一组 `[data-category="<id>"]` 浅色与深色配色，`check` 会检查这两处。
+分类在 `games.js` 的 `categories` 中维护，当前为 `life` 经营生活、`care` 装扮养成、`puzzle` 益智解谜、`explore` 探索漫游、`experience` 互动体验。旧的 `#category-garage` 链接也会进入互动体验。卡片的分类标签、分类按钮和推荐弹窗都使用对应的分类配色。新增分类时，在 `index.html` 加一个剪纸图标 `<symbol id="icon-<id>">`，在 `style.css` 加一组 `[data-category="<id>"]` 浅色与深色配色，`check` 会检查这两处。
 
 ### 圆体字体
 
@@ -60,7 +61,7 @@ node scripts/font.mjs > /tmp/rounded.txt
 uvx --from 'fonttools[woff]' pyftsubset ResourceHanRoundedCN-Bold.ttf --text-file=/tmp/rounded.txt --flavor=woff2 --output-file=assets/resource-han-rounded-bold.woff2
 ```
 
-内容按上线时间倒序排列，分类和收藏沿用此顺序。「帮我选一个」只在当前列表里抽取，一轮内不重复。URL 锚点记录所选分类，支持前进和返回。空分类不会显示。内容编号保持稳定，以便识别收藏和最近打开的内容。
+内容按上线时间倒序排列，分类和收藏沿用此顺序。`released` 是可选的上线日期（`YYYY-MM-DD`），从北京时间上线当天起显示七天「新」贴纸，未填写就不显示。「帮我选一个」只在当前列表里抽取，一轮内不重复。URL 锚点记录所选分类，支持前进和返回。空分类不会显示。内容编号保持稳定，以便识别收藏和最近打开的内容。
 
 ## 发布
 
