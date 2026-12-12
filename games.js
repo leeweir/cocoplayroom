@@ -23,14 +23,6 @@ export const games = [
     url: 'https://leeweir.github.io/dragon-popcorn-shop/',
   },
   {
-    id: 'emotion-game',
-    title: '呼呼的森林气象屋',
-    description: '和软萌的呼呼一起练习深呼吸，学会照顾自己的小情绪。',
-    category: 'puzzle',
-    image: 'assets/emotion-game.jpg',
-    url: 'https://leeweir.github.io/emotion-game/',
-  },
-  {
     id: 'southline-sunset-run',
     title: '南湾夜行',
     description: '沿着海岸开车兜风，驾驶直升机探索城市。',
