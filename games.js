@@ -15,6 +15,15 @@ export const categories = [
 // id 保持不变，方便识别收藏。新内容填写 released（北京时间 YYYY-MM-DD），显示七天「新」贴纸。
 export const games = [
   {
+    id: 'snow-king-adventure',
+    released: '2026-12-13',
+    title: '雪王大冒险',
+    description: '和雪王在高楼间摆荡，飞跃上海！',
+    category: 'explore',
+    image: 'assets/snow-king-adventure.jpg',
+    url: 'https://leeweir.github.io/snow-king-adventure/',
+  },
+  {
     id: 'teacher-game',
     released: '2026-12-13',
     title: '我的老师日记',

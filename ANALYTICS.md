@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 博客 | `blog` | `/`、`/blog/`、`/posts/…` 等 |
 | 可可的游戏小屋（入口） | `playroom` | `/cocoplayroom/` |
+| 雪王大冒险 | `snow-king-adventure` | `/snow-king-adventure/` |
 | 我的老师日记 | `teacher-game` | `/teacher-game/` |
 | 上海陆家嘴 | `lujiazui` | `/lujiazui/` |
 | 小火龙的爆米花店 | `dragon-popcorn-shop` | `/dragon-popcorn-shop/` |
