@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 博客 | `blog` | `/`、`/blog/`、`/posts/…` 等 |
 | 可可的游戏小屋（入口） | `playroom` | `/cocoplayroom/` |
+| 圣诞雪球夜 | `christmas-snowball-night` | `/christmas-snowball-night/` |
 | 雪王大冒险 | `snow-king-adventure` | `/snow-king-adventure/` |
 | 我的老师日记 | `teacher-game` | `/teacher-game/` |
 | 上海陆家嘴 | `lujiazui` | `/lujiazui/` |
@@ -38,7 +39,7 @@
 - 每个页面由 Umami 官方脚本自动记录页面浏览，Overview 查看 **Views**、**Visitors**，Sources → Referrers 查看浏览器提供的访问来源。
 - 直接打开、收藏和分享的游戏链接也会统计；无需经过游戏入口。
 - 入口继续记录 `game_click`，表示点击游戏链接的次数。它与游戏自身的页面浏览量是两种不同指标；不要把点击事件当成游戏启动或关卡完成次数。
-- 只在 `leeweir.github.io` 域名上报，本地预览不计入。小火车和可可世界在本地文件及本地预览中连统计脚本也不会加载，保持离线游玩。
+- 只在 `leeweir.github.io` 域名上报，本地预览不计入。小火车、可可世界和圣诞雪球夜在本地文件及本地预览中连统计脚本也不会加载，保持离线游玩。
 - 不额外采集游戏操作、关卡进度、存档、玩家输入或账号标识。开发用模型预览页面不接入统计。
 - URL 查询参数和页面锚点不参与统计，因此不记录搜索词或 UTM 参数。直接访问、同域跳转或浏览器不提供来源时，外部来源可能为空。
 - Visitors 是访客估算，不等同于精确人数；浏览器拦截统计时可能漏计。

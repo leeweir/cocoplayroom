@@ -15,6 +15,15 @@ export const categories = [
 // id 保持不变，方便识别收藏。新内容填写 released（北京时间 YYYY-MM-DD），显示七天「新」贴纸。
 export const games = [
   {
+    id: 'christmas-snowball-night',
+    released: '2026-12-22',
+    title: '圣诞雪球夜',
+    description: '扔雪球点亮彩灯，挑战八关弹射谜题。',
+    category: 'puzzle',
+    image: 'assets/christmas-snowball-night.jpg',
+    url: 'https://leeweir.github.io/christmas-snowball-night/',
+  },
+  {
     id: 'snow-king-adventure',
     released: '2026-12-13',
     title: '雪王大冒险',

@@ -53,7 +53,7 @@ sips -z 600 800 -s format jpeg -s formatOptions 78 /tmp/cover.png --out assets/n
 
 ### 圆体字体
 
-标题、分类和按钮使用资源圆体 Resource Han Rounded Bold（SIL OFL 1.1，许可证见 `assets/resource-han-rounded-OFL.txt`）。当前字体文件约 29 KB。字符来自 HTML 的一至三级标题、带 `data-rounded` 的静态文案、分类与游戏名称，以及可打印的非空白 ASCII 字符。新增静态圆体按钮时为其添加 `data-rounded`。重新生成子集：
+标题、分类和按钮使用资源圆体 Resource Han Rounded Bold（SIL OFL 1.1，许可证见 `assets/resource-han-rounded-OFL.txt`）。当前字体文件约 31 KB。字符来自 HTML 的一至三级标题、带 `data-rounded` 的静态文案、分类与游戏名称，以及可打印的非空白 ASCII 字符。新增静态圆体按钮时为其添加 `data-rounded`。重新生成子集：
 
 ```sh
 # 源字体：https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990 的 RHR-CN-0.990.7z 中的 ResourceHanRoundedCN-Bold.ttf
@@ -83,6 +83,8 @@ GitHub Pages 仓库为 `leeweir/cocoplayroom`，发布地址为 <https://leeweir
 - 页面没有广告、自动播放声音或第三方字体请求。
 
 ## 图片与设计
+
+2026-12-22 新增《圣诞雪球夜》，归入「益智解谜」。游戏内可选八关「弹射闯关」或「经典模式」。封面取自经典模式第一关扔雪球点亮彩灯的实景，隐藏操作按钮后按 800×600 截取。
 
 2026-12-13 新增《雪王大冒险：飞跃上海》，归入「探索漫游」。封面取自游戏的标题画面，隐藏菜单按钮后按 800×600 截取雪王和东方明珠同框的场景。
 
