@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 博客 | `blog` | `/`、`/blog/`、`/posts/…` 等 |
 | 可可的游戏小屋（入口） | `playroom` | `/cocoplayroom/` |
+| 橘子快送 | `orange-express` | `/orange-express/` |
 | 圣诞雪球夜 | `christmas-snowball-night` | `/christmas-snowball-night/` |
 | 雪王大冒险 | `snow-king-adventure` | `/snow-king-adventure/` |
 | 我的老师日记 | `teacher-game` | `/teacher-game/` |

@@ -15,6 +15,15 @@ export const categories = [
 // id 保持不变，方便识别收藏。新内容填写 released（北京时间 YYYY-MM-DD），显示七天「新」贴纸。
 export const games = [
   {
+    id: 'orange-express',
+    released: '2026-12-28',
+    title: '橘子快送',
+    description: '骑上小电驴，把小笼包送到海风公园。',
+    category: 'life',
+    image: 'assets/orange-express.jpg',
+    url: 'https://leeweir.github.io/orange-express/',
+  },
+  {
     id: 'christmas-snowball-night',
     released: '2026-12-22',
     title: '圣诞雪球夜',
