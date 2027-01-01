@@ -15,6 +15,15 @@ export const categories = [
 // id 保持不变，方便识别收藏。新内容填写 released（北京时间 YYYY-MM-DD），显示七天「新」贴纸。
 export const games = [
   {
+    id: 'oboro',
+    released: '2026-12-29',
+    title: '胧月·修罗试炼',
+    description: '戴上狐面，在雨夜挑战四位守门人。',
+    category: 'explore',
+    image: 'assets/oboro.jpg',
+    url: 'https://leeweir.github.io/oboro/',
+  },
+  {
     id: 'orange-express',
     released: '2026-12-28',
     title: '橘子快送',
