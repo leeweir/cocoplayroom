@@ -15,6 +15,15 @@ export const categories = [
 // id 保持不变，方便识别收藏。新内容填写 released（北京时间 YYYY-MM-DD），显示七天「新」贴纸。
 export const games = [
   {
+    id: 'echo-thief',
+    released: '2027-01-02',
+    title: '偷声贼',
+    description: '把铃声装进瓶子，调开守卫，偷走账本！',
+    category: 'puzzle',
+    image: 'assets/echo-thief.jpg',
+    url: 'https://leeweir.github.io/echo-thief/',
+  },
+  {
     id: 'sunfall-express',
     released: '2027-01-01',
     title: '坠日列车',
